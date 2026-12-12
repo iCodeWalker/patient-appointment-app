@@ -1,11 +1,15 @@
+"use client";
+
 import { E164Number } from "libphonenumber-js/core";
 import { Control, Controller } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "./ui/field";
 import { Input } from "./ui/input";
 import Image from "next/image";
 import "react-phone-number-input/style.css";
-
 import PhoneInput from "react-phone-number-input";
+import "react-datepicker/dist/react-datepicker.css";
+import DatePicker from "react-datepicker";
+import { Suspense, useRef } from "react";
 
 export enum FormFieldType {
   INPUT = "input",
@@ -32,8 +36,59 @@ interface CustomProps {
   renderSkeleton?: (field: any) => React.ReactNode;
 }
 
+const DatePickerField = ({
+  field,
+  props,
+}: {
+  field: any;
+  props: CustomProps;
+}) => {
+  const datePickerRef = useRef<DatePicker>(null);
+  const { placeholder, dateFormat, showTimeSelect, disabled } = props;
+
+  return (
+    <div className="flex rounded-md border border-dark-500 bg-dark-400">
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label="Toggle calendar"
+        onClick={() => datePickerRef.current?.toggleCalendar()}
+        className="react-datepicker-ignore-onclickoutside ml-2 flex shrink-0 cursor-pointer items-center justify-center bg-transparent p-0 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <Image
+          src="/assets/icons/calendar.svg"
+          height={24}
+          width={24}
+          alt="calendar"
+          className="pointer-events-none"
+        />
+      </button>
+      <Suspense fallback={<div>Loading calendar...</div>}>
+        <DatePicker
+          ref={datePickerRef}
+          id={field.name}
+          selected={field.value}
+          onChange={(date: Date | null) => field.onChange(date)}
+          dateFormat={dateFormat ?? "dd/MM/yyyy"}
+          showTimeSelect={showTimeSelect ?? false}
+          timeInputLabel="Time:"
+          placeholderText={placeholder}
+          disabled={disabled}
+          wrapperClassName="date-picker"
+        />
+      </Suspense>
+    </div>
+  );
+};
+
 const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
-  const { fieldType, placeholder, iconSrc, iconAlt } = props;
+  const {
+    fieldType,
+    placeholder,
+    iconSrc,
+    iconAlt,
+    renderSkeleton,
+  } = props;
 
   switch (fieldType) {
     case FormFieldType.INPUT:
@@ -70,6 +125,12 @@ const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
           className="input-phone"
         />
       );
+
+    case FormFieldType.DATE_PICKER:
+      return <DatePickerField field={field} props={props} />;
+
+    case FormFieldType.SKELETON:
+      return renderSkeleton ? renderSkeleton(field) : null;
   }
 };
 
