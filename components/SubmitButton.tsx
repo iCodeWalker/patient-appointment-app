@@ -13,7 +13,7 @@ const SubmitButton = ({ isLoading, className, children }: ButtonProps) => {
     <Button
       type="submit"
       disabled={isLoading}
-      className={className ?? "shad-primary-btn w-full"}
+      className={className ?? "cursor-pointer shad-primary-btn w-full py-5"}
     >
       {isLoading ? (
         <div className="flex items-center gap-4">

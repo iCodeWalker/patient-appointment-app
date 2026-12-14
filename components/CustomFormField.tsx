@@ -10,6 +10,9 @@ import PhoneInput from "react-phone-number-input";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePicker from "react-datepicker";
 import { Suspense, useRef } from "react";
+import { Select, SelectContent, SelectTrigger, SelectValue } from "./ui/select";
+import { Textarea } from "./ui/textarea";
+import { Checkbox } from "./ui/checkbox";
 
 export enum FormFieldType {
   INPUT = "input",
@@ -82,13 +85,7 @@ const DatePickerField = ({
 };
 
 const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
-  const {
-    fieldType,
-    placeholder,
-    iconSrc,
-    iconAlt,
-    renderSkeleton,
-  } = props;
+  const { fieldType, placeholder, iconSrc, iconAlt, renderSkeleton } = props;
 
   switch (fieldType) {
     case FormFieldType.INPUT:
@@ -113,6 +110,16 @@ const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
         </div>
       );
 
+    case FormFieldType.TEXTAREA:
+      return (
+        <Textarea
+          placeholder={placeholder}
+          {...field}
+          className="shad-textArea"
+          disabled={props.disabled}
+        />
+      );
+
     case FormFieldType.PHONE_INPUT:
       return (
         <PhoneInput
@@ -131,6 +138,33 @@ const RenderInput = ({ field, props }: { field: any; props: CustomProps }) => {
 
     case FormFieldType.SKELETON:
       return renderSkeleton ? renderSkeleton(field) : null;
+
+    case FormFieldType.SELECT:
+      return (
+        <Select onValueChange={field.onChange} defaultValue={field?.value}>
+          <SelectTrigger className="shad-select-trigger">
+            <SelectValue placeholder={placeholder} />
+          </SelectTrigger>
+
+          <SelectContent className="shad-select-content">
+            {props.children}
+          </SelectContent>
+        </Select>
+      );
+
+    case FormFieldType.CHECKBOX:
+      return (
+        <div className="flex items-center gap-4">
+          <Checkbox
+            id={props?.name}
+            checked={field?.value}
+            onCheckedChange={field.onChange}
+          />
+          <label htmlFor={props?.name} className="checkbox-label">
+            {props?.label}
+          </label>
+        </div>
+      );
   }
 };
 
