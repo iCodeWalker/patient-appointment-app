@@ -1,11 +1,4 @@
-import {
-  Client,
-  Databases,
-  ID,
-  Messaging,
-  Storage,
-  Users,
-} from "node-appwrite";
+import { Client, TablesDB, ID, Messaging, Storage, Users } from "node-appwrite";
 
 export const {
   PROJECT_ID,
@@ -23,7 +16,7 @@ const client = new Client()
   .setProject(PROJECT_ID!)
   .setKey(API_KEY!);
 
-export const databases = new Databases(client);
+export const tablesDB = new TablesDB(client);
 export const users = new Users(client);
 export const storage = new Storage(client);
 export const messaging = new Messaging(client);
