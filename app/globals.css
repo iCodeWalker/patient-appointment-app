@@ -296,15 +296,15 @@
   }
 
   .shad-otp {
-    @apply w-full! flex! justify-between!;
+    @apply w-full! flex! items-center! justify-between! gap-2! sm:gap-3!;
   }
 
   .shad-otp-slot {
-    @apply text-36-bold! justify-center! flex! border! border-dark-500! rounded-lg! size-16! gap-4!;
+    @apply text-24-bold! sm:text-36-bold! text-white! bg-dark-300! justify-center! flex! border! border-dark-500! rounded-lg! h-12! w-11! sm:size-16! transition-all! data-[active=true]:border-green-500! data-[active=true]:ring-2! data-[active=true]:ring-green-500/30!;
   }
 
   .shad-alert-dialog {
-    @apply space-y-5! bg-dark-400! border-dark-500! outline-none!;
+    @apply bg-dark-400! border! border-dark-500! ring-0! outline-none! p-6! rounded-2xl! gap-5! w-[calc(100%-2rem)]! max-w-[500px]!;
   }
 
   .shad-sheet-content button {
