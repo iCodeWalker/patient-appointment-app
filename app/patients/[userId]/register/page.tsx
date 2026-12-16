@@ -3,10 +3,17 @@ import { getUser } from "@/lib/actions/patient.actions";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import * as Sentry from "@sentry/nextjs";
 
 const Registration = async ({ params }: SearchParamProps) => {
   const { userId } = await params;
   const user = await getUser(userId);
+
+  Sentry.metrics.count("user_view", 1, {
+    attributes: {
+      user: user.name,
+    },
+  });
 
   return (
     <div className="flex h-screen max-h-screen">

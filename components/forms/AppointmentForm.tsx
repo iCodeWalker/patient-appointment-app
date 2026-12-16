@@ -187,7 +187,7 @@ const AppointmentForm = ({
               name="schedule"
               label="Expected appointment date"
               showTimeSelect
-              dateFormat="dd/mm/yyyy - h:mm aa"
+              dateFormat="dd/MM/yyyy - h:mm aa"
               placeholder="Select your expected appointment timing"
             />
             <div className="flex flex-col gap-6 xl:flex-row">
