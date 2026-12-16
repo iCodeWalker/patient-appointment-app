@@ -20,18 +20,27 @@ import { createUser } from "@/lib/actions/patient.actions";
 import { SelectItem } from "../ui/select";
 import Image from "next/image";
 import { Doctors } from "@/constants";
-import { createAppointment } from "@/lib/actions/appointment.actions";
+import {
+  createAppointment,
+  updateAppointment,
+} from "@/lib/actions/appointment.actions";
+import { Appointment } from "@/types/appwrite.types";
 
 const AppointmentForm = ({
   userId,
   patientId,
   type,
+  appointment,
+  setOpen,
 }: {
   userId: string;
   patientId: string;
   type: "create" | "cancel" | "schedule";
+  appointment?: Appointment;
+  setOpen: (open: boolean) => void;
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [initialSchedule] = useState(() => new Date());
 
   const router = useRouter();
 
@@ -40,11 +49,20 @@ const AppointmentForm = ({
   const form = useForm<z.infer<typeof AppointmentFormValidation>>({
     resolver: zodResolver(AppointmentFormValidation),
     defaultValues: {
-      primaryPhysician: "",
-      schedule: new Date(),
-      reason: "",
-      note: "",
-      cancellationReason: "",
+      primaryPhysician:
+        appointment && appointment.primaryPhysician
+          ? appointment.primaryPhysician
+          : "",
+      schedule:
+        appointment && appointment?.schedule
+          ? new Date(appointment?.schedule)
+          : initialSchedule,
+      reason: appointment && appointment?.reason ? appointment?.reason : "",
+      note: appointment && appointment?.note ? appointment?.note : "",
+      cancellationReason:
+        appointment && appointment?.cancellationReason
+          ? appointment?.cancellationReason
+          : "",
     },
   });
 
@@ -83,11 +101,31 @@ const AppointmentForm = ({
             `/patients/${userId}/new-appointment/success?appointmentId=${newAppointment.$id}`,
           );
         }
+      } else {
+        const appointmentToUpdate = {
+          userId,
+          appointmentId: appointment.$id!,
+          appointment: {
+            primaryPhysician: values?.primaryPhysician,
+            schedule: new Date(values?.schedule),
+            status: status as Status,
+            cancellationReason: values?.cancellationReason,
+          },
+          type,
+        };
+
+        const updatedAppointment = await updateAppointment(appointmentToUpdate);
+
+        if (updatedAppointment) {
+          setOpen(false);
+          form.reset();
+        }
       }
     } catch (error) {
       console.log(error);
     }
     setIsLoading(false);
+    setOpen(false);
   }
 
   let buttonLabel;
@@ -111,10 +149,12 @@ const AppointmentForm = ({
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-      <section className="mb-12 space-y-4">
-        <h1>New Appointment</h1>
-        <p className="text-dark-700">Book you slot in few seconds</p>
-      </section>
+      {type === "create" && (
+        <section className="mb-12 space-y-4">
+          <h1>New Appointment</h1>
+          <p className="text-dark-700">Book you slot in few seconds</p>
+        </section>
+      )}
       <FieldGroup>
         {type !== "cancel" && (
           <>
@@ -147,7 +187,7 @@ const AppointmentForm = ({
               name="schedule"
               label="Expected appointment date"
               showTimeSelect
-              dateFormat="DD/mm/yyyy - h:mm aa"
+              dateFormat="dd/mm/yyyy - h:mm aa"
               placeholder="Select your expected appointment timing"
             />
             <div className="flex flex-col gap-6 xl:flex-row">
