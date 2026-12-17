@@ -12,7 +12,7 @@ const fontSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Care Plus",
+  title: "CarePlus",
   description: "A Step towards a healthy nation.",
 };
 
