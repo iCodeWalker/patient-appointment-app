@@ -6,9 +6,10 @@ import { Appointment } from "@/types/appwrite.types";
 import {
   APPOINTMENT_COLLECTION_ID,
   DATABASE_ID,
+  messaging,
   tablesDB,
 } from "../appwrite.config";
-import { parseStringify } from "../utils";
+import { formatDateTime, parseStringify } from "../utils";
 import { revalidatePath } from "next/cache";
 
 export const createAppointment = async (
@@ -102,9 +103,28 @@ export const updateAppointment = async ({
     }
 
     // SMS notification
+    const smsMessage = `Greetings from CarePlus. ${type === "schedule" ? `Your appointment is confirmed for ${formatDateTime(appointment.schedule!).dateTime} with Dr. ${appointment.primaryPhysician}` : `We regret to inform that your appointment for ${formatDateTime(appointment.schedule!).dateTime} is cancelled. Reason:  ${appointment.cancellationReason}`}.`;
+
+    await sendSMSNotification(userId, smsMessage);
+    // SMS notification
+
     revalidatePath("/admin");
     return parseStringify(updateAppointment);
   } catch (error) {
     console.log(error);
+  }
+};
+
+export const sendSMSNotification = async (userId: string, content: string) => {
+  try {
+    const message = await messaging.createSMS({
+      messageId: ID.unique(),
+      content: content,
+      topics: [],
+      users: [userId],
+    });
+    return parseStringify(message);
+  } catch (error) {
+    console.error("An error occurred while sending sms:", error);
   }
 };

@@ -16,7 +16,7 @@ import CustomFormField, { FormFieldType } from "../CustomFormField";
 import SubmitButton from "../SubmitButton";
 import { getAppointmentSchema, UserFormValidation } from "@/lib/validation";
 import { useRouter } from "next/navigation";
-import { createUser } from "@/lib/actions/patient.actions";
+import { createUser, getUser } from "@/lib/actions/patient.actions";
 import { SelectItem } from "../ui/select";
 import Image from "next/image";
 import { Doctors } from "@/constants";
@@ -83,6 +83,8 @@ const AppointmentForm = ({
 
     try {
       if (type === "create" && patientId) {
+        const userData = await getUser(userId);
+
         const appointmentData = {
           userId,
           patient: patientId,
@@ -91,6 +93,7 @@ const AppointmentForm = ({
           reason: values.reason!,
           note: values.note,
           status: status as Status,
+          name: userData?.name || "",
         };
 
         const newAppointment = await createAppointment(appointmentData);
